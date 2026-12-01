@@ -2435,7 +2435,7 @@ h3 {
   .slide.portfolio .cover-card {
     align-content: center;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(10px, 1.6vh, 18px);
+    gap: clamp(14px, 2.4vh, 26px);
     padding: var(--card-pad-y) var(--card-pad-x);
     text-align: center;
   }
@@ -2444,7 +2444,7 @@ h3 {
     grid-row: 1;
     height: auto;
     aspect-ratio: 4 / 5;
-    width: clamp(120px, 10.5vw, 180px);
+    width: clamp(170px, 15vw, 250px);
     justify-self: center;
   }
   .slide.portfolio .cover-card-body {
@@ -2512,6 +2512,11 @@ h3 {
     right: 4vw;
     left: auto;
     width: var(--card-w);
+    min-height: min(var(--card-h), 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
   }
 }
