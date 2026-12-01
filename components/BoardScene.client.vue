@@ -66,7 +66,7 @@ let BH = B
 let mobileMode = false
 let frameHalfX = B / 2 + 1.9
 let frameHalfZ = B / 2 + 1.9
-const fitCamera = new THREE.PerspectiveCamera(42, 1, 1, 400)
+const fitCamera = new THREE.PerspectiveCamera(42, 1, 1, 2400)
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const failed = ref(false)
@@ -383,10 +383,17 @@ function boardLayoutRect() {
   let bottom: number
 
   if (mobile) {
-    left = 8
-    right = vw - 8
-    top = cardRect ? cardRect.bottom + vh * 0.03 : vh * 0.26
-    bottom = navRect ? navRect.top - 10 : vh - 70
+    left = 12
+    right = vw - 12
+    top = cardRect ? cardRect.bottom + vh * 0.045 : vh * 0.28
+    bottom = navRect ? navRect.top - 26 : vh - 90
+    // Snug square area right under the card: the board is square, so a tall
+    // free area would only add dead space above and below it.
+    const side = Math.min(right - left, bottom - top)
+    const cx0 = (left + right) / 2
+    left = cx0 - side / 2
+    right = cx0 + side / 2
+    bottom = top + side
   } else if (props.lang === "en") {
     // English: card on the left, board fills the right side.
     left = cardRect ? cardRect.right + 34 : vw * 0.45
@@ -401,7 +408,7 @@ function boardLayoutRect() {
     bottom = navRect ? navRect.top - 52 : vh - 110
   }
 
-  const pad = mobile ? 4 : 22
+  const pad = mobile ? 10 : 22
   left += pad
   right -= pad
   top += pad
@@ -487,7 +494,7 @@ function fitBoardCamera(): CamPreset {
 
   for (let pass = 0; pass < 6; pass++) {
     let lo = 4
-    let hi = 320
+    let hi = 900
     for (let i = 0; i < 26; i++) {
       const mid = (lo + hi) / 2
       const box = projectBoardBox(target, mid, fov, elev)
@@ -579,6 +586,24 @@ function applySlide(index: number) {
 
   if (slides.value[index]?.type === "board") {
     boardEnteredAt = performance.now()
+    // The hint card changes height once its text is fitted and the webfont
+    // lands, so re-measure and re-fit shortly after entry instead of trusting
+    // the first frame's card rect.
+    ;[420, 1100].forEach((ms) => {
+      setTimeout(() => {
+        if (!camera || currentSlide !== index) return
+        const fit = camFor(index)
+        camPosT.copy(fit.pos)
+        camLookT.copy(fit.look)
+        camera.fov = fit.fov ?? 50
+        camera.updateProjectionMatrix()
+        if (isMobile()) {
+          camera.position.copy(fit.pos)
+          camLook.copy(fit.look)
+          camera.lookAt(camLook)
+        }
+      }, ms)
+    })
     // First appearance on mobile: place the camera instantly so the board
     // never tweens (or overshoots) while the phone settles its viewport.
     if (isMobile() && !boardHasAppeared) {
@@ -1435,7 +1460,7 @@ function initScene() {
 
   scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(new THREE.Color(tokens["navy-deep"]), 0.008)
-  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 400)
+  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 2400)
   camera.position.set(0, 40, 20)
 
   // Neutral white lights
