@@ -521,6 +521,10 @@ function fitBoardCamera(): CamPreset {
     if (Math.abs(rectCx - cx) < 0.5 && Math.abs(desiredCy - cy) < 0.5) break
   }
 
+  // The projected box over-reports on phones (it includes the board frame and
+  // pedestal lip), so the search settles with the board well inside the free
+  // area. Pull the camera in a little so the board actually fills it.
+  if (mobile) dist *= 0.86
   const pos = new THREE.Vector3(
     target.x,
     target.y + dist * Math.sin(elev),
