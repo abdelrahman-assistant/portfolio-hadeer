@@ -2401,7 +2401,6 @@ h3 {
     --card-fs: clamp(17px, 1.32vw, 23px);
     --card-h: clamp(480px, 66vh, 680px);
   }
-  .slide.portfolio,
   .slide.cover,
   .slide.skills-slide,
   .slide.about-slide {
@@ -2409,7 +2408,12 @@ h3 {
     align-items: center;
     padding: 7vh 4vw 14vh;
   }
-  html[dir='ltr'] .slide.portfolio,
+  /* Slide 1: the wide identity card sits centered, board visible around it */
+  .slide.portfolio {
+    justify-content: center;
+    align-items: center;
+    padding: 6vh 3vw 12vh;
+  }
   html[dir='ltr'] .slide.cover,
   html[dir='ltr'] .slide.skills-slide,
   html[dir='ltr'] .slide.about-slide {
@@ -2432,26 +2436,33 @@ h3 {
     min-height: min(var(--card-h), 100%);
     max-height: 100%;
   }
-  .slide.portfolio .cover-card {
+  /* Identity card is wider than the other frames: photo beside the text, so
+     the card reads across the screen instead of standing tall and narrow. */
+  .slide.portfolio > .cover-card {
+    width: clamp(680px, 54vw, 1040px);
+    max-width: clamp(680px, 54vw, 1040px);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 17vw, 280px);
     align-content: center;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(14px, 2.4vh, 26px);
-    padding: var(--card-pad-y) var(--card-pad-x);
-    text-align: center;
+    gap: clamp(24px, 2.6vw, 44px);
+    padding: clamp(26px, 3.6vh, 44px) clamp(28px, 2.8vw, 50px);
+    text-align: start;
   }
   .slide.portfolio .cover-card-photo {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1;
     height: auto;
     aspect-ratio: 4 / 5;
-    width: clamp(170px, 15vw, 250px);
+    width: 100%;
     justify-self: center;
   }
   .slide.portfolio .cover-card-body {
     grid-column: 1;
-    grid-row: 2;
-    text-align: center;
-    align-items: center;
+    grid-row: 1;
+    text-align: start;
+    align-items: flex-start;
   }
   .slide.portfolio .portfolio-title {
     align-self: center;
@@ -2507,16 +2518,23 @@ h3 {
     color: #ff4a3d;
   }
   /* 2. board hint: same width, on the right */
+  /* Slide 2: a small hint card beside a fully visible board.
+     Arabic = right of the board, English = left of it. */
   html.lang-ar .board-hint,
   html.lang-en .board-hint {
+    width: clamp(300px, 24vw, 400px);
+    min-height: 0;
+    display: block;
+    padding: clamp(20px, 2.6vh, 30px) clamp(18px, 1.6vw, 26px);
+  }
+  html.lang-ar .board-hint {
     right: 4vw;
     left: auto;
-    width: var(--card-w);
-    min-height: min(var(--card-h), 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    text-align: end;
+  }
+  html.lang-en .board-hint {
+    left: 4vw;
+    right: auto;
+    text-align: start;
   }
 }
