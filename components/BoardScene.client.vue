@@ -388,14 +388,9 @@ function boardLayoutRect() {
     top = cardRect ? cardRect.bottom + vh * 0.03 : vh * 0.26
     bottom = navRect ? navRect.top - 10 : vh - 70
   } else {
-    // Arabic: card on the left, board on the right. English: the reverse.
-    if (document.documentElement.dir === "rtl") {
-      left = cardRect ? cardRect.right + 26 : vw * 0.33
-      right = vw - 26
-    } else {
-      left = 26
-      right = cardRect ? cardRect.left - 26 : vw * 0.67
-    }
+    // Card on the right (both languages), board on the left.
+    left = 26
+    right = cardRect ? cardRect.left - 26 : vw * 0.55
     top = Math.max(24, vh * 0.035)
     bottom = navRect ? navRect.top - 20 : vh - 90
   }
@@ -521,32 +516,42 @@ function fitBoardCamera(): CamPreset {
   return { pos, look: target.clone(), fov }
 }
 
+let boardCamCache: CamPreset | null = null
+
 function camFor(index: number): CamPreset {
   const slide = slides.value[index]
   const m = isMobile()
   const V = THREE.Vector3
 
+  // Phones: slides 1 to 5 keep the camera where the board slide puts it, so
+  // moving between them is not a camera flight.
+  if (m && boardCamCache && (slide?.type === "portfolio" || slide?.type === "cover" || slide?.type === "skills" || slide?.type === "about")) {
+    return { pos: boardCamCache.pos.clone(), look: boardCamCache.look.clone(), fov: boardCamCache.fov }
+  }
+
   if (slide?.type === "portfolio" || slide?.type === "cover") {
     return m
       ? { pos: new V(0, 48, 12), look: new V(0, 0, -1) }
-      : { pos: new V(-2, 38, 16), look: new V(6, 0, 1) }
+      : { pos: new V(-2, 38, 16), look: new V(15, 0, 1) }
   }
 
   if (slide?.type === "skills") {
     return m
       ? { pos: new V(0, 48, 14), look: new V(0, 0, -1) }
-      : { pos: new V(-2, 40, 18), look: new V(2, 0, 0) }
+      : { pos: new V(-2, 40, 18), look: new V(11, 0, 0) }
   }
 
   if (slide?.type === "about") {
     return m
       ? { pos: new V(0, 48, 16), look: new V(0, 0, -2) }
-      : { pos: new V(2, 38, 22), look: new V(0, 0, 0) }
+      : { pos: new V(2, 38, 22), look: new V(9, 0, 0) }
   }
 
   if (slide?.type === "board") {
     // Frame the whole 10x10 board so it fits between the card and the nav.
-    return fitBoardCamera()
+    const cam = fitBoardCamera()
+    if (m) boardCamCache = cam
+    return cam
   }
 
   const route = routeForSlide(index)

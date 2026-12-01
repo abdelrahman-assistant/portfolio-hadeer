@@ -259,7 +259,13 @@ function onResize() {
   fitNow()
 }
 
-watch(current, fitNow)
+watch(current, () => {
+  fitNow()
+  // Returning to a slide always starts at the top of its card.
+  document.querySelectorAll<HTMLElement>('.slide *').forEach((el) => {
+    if (el.scrollTop) el.scrollTop = 0
+  })
+})
 watch(lang, () => nextTick(fitNow))
 
 onMounted(() => {
@@ -381,7 +387,7 @@ onBeforeUnmount(() => {
           :photo-url="profilePhotoUrl"
         />
 
-        <div v-else-if="slide.type === 'cover'" class="cover-content fit" data-max="17" data-min="12">
+        <div v-else-if="slide.type === 'cover'" class="cover-content fit" data-max="22" data-min="12">
           <span class="pre">{{ S('cover_pre') || t('coverPre') }}</span>
           <h1>
             <span class="l1">{{ S('cover_line1') || t('coverLine1') }}</span>
@@ -425,7 +431,7 @@ onBeforeUnmount(() => {
           <h2>{{ S('about_heading') || t('aboutHeading') }}</h2>
           <div
             class="about-body fit"
-            data-max="17"
+            data-max="22"
             data-min="12"
             v-html="S('about_body_html')"
           />

@@ -19,6 +19,8 @@ function slideClass(slide: SlideDef) {
   if (slide.type === 'portfolio') return 'portfolio'
   if (slide.type === 'cover') return 'cover'
   if (slide.type === 'board') return 'board'
+  if (slide.type === 'skills') return 'skills-slide'
+  if (slide.type === 'about') return 'about-slide'
   if (slide.type === 'final') return 'final-slide'
   return ''
 }
