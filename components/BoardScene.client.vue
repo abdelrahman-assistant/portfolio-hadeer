@@ -1616,7 +1616,16 @@ function animate() {
 
   camera.position.lerp(camPosT, 0.045)
   camLook.lerp(camLookT, 0.045)
-  camera.lookAt(camLook)
+  // Gentle idle sway: once the camera has settled, drift the look target a
+  // little so a board slide never looks frozen. Recomputed from camLook each
+  // frame, so it never accumulates.
+  const settled = camera.position.distanceTo(camPosT) < 0.8
+  const sway = settled ? (isMobile() ? 1.6 : 0.5) * calm : 0
+  camera.lookAt(
+    camLook.x + Math.sin(t * 0.42) * sway,
+    camLook.y + Math.sin(t * 0.27) * sway * 0.35,
+    camLook.z + Math.cos(t * 0.31) * sway * 0.7,
+  )
 
   const dist = tokenPos.distanceTo(tokenTarget)
   tokenPos.lerp(tokenTarget, 0.07)
