@@ -2526,7 +2526,7 @@ h3 {
      Arabic = right of the board, English = left of it. */
   html.lang-ar .board-hint,
   html.lang-en .board-hint {
-    width: clamp(340px, 27vw, 460px);
+    width: clamp(380px, 31vw, 540px);
     min-height: 0;
     display: block;
     padding: clamp(22px, 2.8vh, 32px) clamp(20px, 1.8vw, 30px);
@@ -2544,10 +2544,11 @@ h3 {
   .board-hint .bh-cta {
     font-size: clamp(15px, 1.85vh, 20px);
   }
+  /* Text starts from the right in Arabic, from the left in English. */
   html.lang-ar .board-hint {
     right: 4vw;
     left: auto;
-    text-align: end;
+    text-align: start;
   }
   html.lang-en .board-hint {
     left: 4vw;
