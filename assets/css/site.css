@@ -2440,11 +2440,16 @@ h3 {
     text-align: center;
   }
   .slide.portfolio .cover-card-photo {
-    order: -1;
-    width: clamp(140px, 12vw, 210px);
+    grid-column: 1;
+    grid-row: 1;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    width: clamp(120px, 10.5vw, 180px);
     justify-self: center;
   }
   .slide.portfolio .cover-card-body {
+    grid-column: 1;
+    grid-row: 2;
     text-align: center;
     align-items: center;
   }
