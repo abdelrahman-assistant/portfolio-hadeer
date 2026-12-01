@@ -112,6 +112,13 @@ export default {
   skillSeoResearch: 'SEO Research',
   skillMarketResearch: 'Market & Competitor Research',
   skillContentAudits: 'Content Audits',
+  skillSocialMediaContent: 'Social Media Content',
+  skillAudienceCompetitor: 'Audience & Competitor Analysis',
+  skillAdCampaigns: 'Advertising Campaigns',
+  skillMarketResearchExact: 'Market Research',
+  skillCompetitorResearchExact: 'Competitor Research',
+  skillContentDevelopment: 'Content Auditing & Development',
+  skillStoryVisual: 'Storytelling & Visual Direction',
 
   beyondTitle: 'Beyond The Published Work',
   beyondTagline: 'Not all work sees the light of day.',

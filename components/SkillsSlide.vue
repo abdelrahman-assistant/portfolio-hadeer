@@ -35,6 +35,13 @@ const SKILL_KEYS: Record<string, string> = {
   'SEO Research': 'skillSeoResearch',
   'Market & Competitor Research': 'skillMarketResearch',
   'Content Audits': 'skillContentAudits',
+  'Social Media Content': 'skillSocialMediaContent',
+  'Audience & Competitor Analysis': 'skillAudienceCompetitor',
+  'Advertising Campaigns': 'skillAdCampaigns',
+  'Market Research': 'skillMarketResearchExact',
+  'Competitor Research': 'skillCompetitorResearchExact',
+  'Content Auditing & Development': 'skillContentDevelopment',
+  'Storytelling & Visual Direction': 'skillStoryVisual',
 }
 
 function skillText(value: string): string {
