@@ -2542,3 +2542,39 @@ h3 {
     text-align: start;
   }
 }
+
+/* ---- Phone polish pass: nothing gets cut off, no visible scrollbars ---- */
+@media (max-width: 900px) {
+  .detail-title {
+    font-size: clamp(18px, 4.8vw, 30px);
+    overflow-wrap: anywhere;
+  }
+  .work-card .work-title,
+  .work-card .work-domain {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* If a card still cannot fit on a small screen it scrolls, with no bar. */
+  .detail-text,
+  .about-card,
+  .skills-card,
+  .cover-content,
+  .final-content,
+  .work-card {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .detail-text::-webkit-scrollbar,
+  .about-card::-webkit-scrollbar,
+  .skills-card::-webkit-scrollbar,
+  .cover-content::-webkit-scrollbar,
+  .final-content::-webkit-scrollbar,
+  .work-card::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .cover-content { overflow-x: hidden; }
+}
