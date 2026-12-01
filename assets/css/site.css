@@ -2481,9 +2481,9 @@ h3 {
   }
   /* 3. "not a game" card */
   .cover-content {
-    padding: var(--card-pad-y) var(--card-pad-x);
+    padding: clamp(18px, 2.8vh, 30px) var(--card-pad-x);
     max-height: 100%;
-    overflow: auto;
+    overflow: hidden;
     border-bottom-width: 8px;
     border-radius: 24px;
   }
@@ -2496,10 +2496,14 @@ h3 {
     border-bottom-width: 8px;
     border-radius: 24px;
     max-height: 100%;
-    overflow: auto;
+    overflow: hidden;
   }
   .skills-group-items li {
-    font-size: clamp(13px, 1vw, 16px);
+    font-size: clamp(11px, 0.82vw, 13px);
+    line-height: 1.6;
+  }
+  .skills-group {
+    padding: 0.15em 0;
   }
   /* 5. about */
   .about-card {
@@ -2508,7 +2512,7 @@ h3 {
     border-bottom-width: 8px;
     border-radius: 24px;
     max-height: 100%;
-    overflow: auto;
+    overflow: hidden;
   }
   .about-card .about-body {
     font-size: var(--card-fs);
