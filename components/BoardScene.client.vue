@@ -51,10 +51,10 @@ interface CamPreset {
 }
 
 const B = 40
-// Phone boards start almost square (mockup) and grow only as tall as the real
-// space left between the card and the nav allows, capped at 1.3 h/w.
+// Phone boards grow as tall as the real space left between the card and the
+// nav allows, capped so the cells never stretch too far.
 const MOBILE_RATIO_MIN = 1.1
-const MOBILE_RATIO_MAX = 1.45
+const MOBILE_RATIO_MAX = 1.55
 let mobileRatio = MOBILE_RATIO_MIN
 let texW = 1280
 let texH = 1280
@@ -286,17 +286,27 @@ function cellToWorld(n: number) {
   return new THREE.Vector3((p.x / texW - 0.5) * BW, 0, (p.y / texH - 0.5) * BH)
 }
 
-/** Board h/w derived from the real space between the card and the nav. */
-function mobileBoardRatio() {
+/** Free screen area on phones: full width, from just under the hint card
+ * down to just above the nav bar. Single source for the board's aspect ratio
+ * and its layout rect, so the board fills exactly this area. */
+function mobileBoardArea() {
   const vw = window.innerWidth
   const vh = window.innerHeight
   const nav = document.querySelector<HTMLElement>(".nav")?.getBoundingClientRect()
   const card = document.querySelector<HTMLElement>(".board-hint")?.getBoundingClientRect()
-  const boardWidth = Math.max(1, vw - 24)
-  // Match boardLayoutRect: 3vh gap below the card, 10px above the nav, 4px pad.
-  const available = nav && card
-    ? nav.top - card.bottom - vh * 0.03 - 18
-    : vh * 0.6
+  return {
+    left: 12,
+    right: vw - 12,
+    top: card ? card.bottom + vh * 0.03 + 8 : vh * 0.28,
+    bottom: nav ? nav.top - 12 : vh - 80,
+  }
+}
+
+/** Board h/w derived from the real space between the card and the nav. */
+function mobileBoardRatio() {
+  const a = mobileBoardArea()
+  const boardWidth = Math.max(1, a.right - a.left)
+  const available = Math.max(1, a.bottom - a.top)
   return Math.min(MOBILE_RATIO_MAX, Math.max(MOBILE_RATIO_MIN, available / boardWidth))
 }
 
@@ -383,17 +393,12 @@ function boardLayoutRect() {
   let bottom: number
 
   if (mobile) {
-    left = 12
-    right = vw - 12
-    top = cardRect ? cardRect.bottom + vh * 0.045 : vh * 0.28
-    bottom = navRect ? navRect.top - 26 : vh - 90
-    // Snug square area right under the card: the board is square, so a tall
-    // free area would only add dead space above and below it.
-    const side = Math.min(right - left, bottom - top)
-    const cx0 = (left + right) / 2
-    left = cx0 - side / 2
-    right = cx0 + side / 2
-    bottom = top + side
+    // Fill the whole free area between the card and the nav (full width).
+    const a = mobileBoardArea()
+    left = a.left
+    right = a.right
+    top = a.top
+    bottom = a.bottom
   } else if (props.lang === "en") {
     // English: card on the left, board fills the right side.
     left = cardRect ? cardRect.right + 34 : vw * 0.45
@@ -492,39 +497,69 @@ function fitBoardCamera(): CamPreset {
   const rectCy = (rect.top + rect.bottom) / 2
   let dist = 80
 
-  for (let pass = 0; pass < 6; pass++) {
+  if (mobile) {
+    // The look target always projects to the screen centre, so the board is
+    // placed by choosing which board point sits there. Solve it directly:
+    // for each candidate distance, bisect the target's z until the projected
+    // box bottom rests just above the nav, then keep the closest distance
+    // whose panned box still fits the free area on every side. Horizontal
+    // centring comes free from the left/right symmetry of the area.
+    const panZForBottom = (d: number): number => {
+      let zLo = -BH
+      let zHi = BH
+      const t = new THREE.Vector3()
+      for (let i = 0; i < 22; i++) {
+        const zMid = (zLo + zHi) / 2
+        t.set(0, 0, zMid)
+        const box = projectBoardBox(t, d, fov, elev)
+        if (box.maxY > rect.bottom - 2) zLo = zMid
+        else zHi = zMid
+      }
+      return (zLo + zHi) / 2
+    }
     let lo = 4
     let hi = 900
     for (let i = 0; i < 26; i++) {
       const mid = (lo + hi) / 2
+      target.z = panZForBottom(mid)
       const box = projectBoardBox(target, mid, fov, elev)
       const fits =
         box.minX >= rect.left &&
         box.maxX <= rect.right &&
-        box.minY >= rect.top &&
-        box.maxY <= rect.bottom
+        box.minY >= rect.top
       if (fits) hi = mid
       else lo = mid
     }
     dist = hi
+    target.z = panZForBottom(dist)
+  } else {
+    for (let pass = 0; pass < 6; pass++) {
+      let lo = 4
+      let hi = 900
+      for (let i = 0; i < 26; i++) {
+        const mid = (lo + hi) / 2
+        const box = projectBoardBox(target, mid, fov, elev)
+        const fits =
+          box.minX >= rect.left &&
+          box.maxX <= rect.right &&
+          box.minY >= rect.top &&
+          box.maxY <= rect.bottom
+        if (fits) hi = mid
+        else lo = mid
+      }
+      dist = hi
 
-    const box = projectBoardBox(target, dist, fov, elev)
-    const bboxW = Math.max(1, box.maxX - box.minX)
-    const bboxH = Math.max(1, box.maxY - box.minY)
-    const cx = (box.minX + box.maxX) / 2
-    const cy = (box.minY + box.maxY) / 2
-    // On phones sit the board low in the rect so there is no dead space above
-    // the nav bar; on desktop keep it centred beside the card.
-    const desiredCy = mobile ? rect.bottom - bboxH / 2 - 2 : rectCy
-    target.x -= (rectCx - cx) * (BW / bboxW)
-    target.z -= (desiredCy - cy) * (BH / bboxH)
-    if (Math.abs(rectCx - cx) < 0.5 && Math.abs(desiredCy - cy) < 0.5) break
+      const box = projectBoardBox(target, dist, fov, elev)
+      const bboxW = Math.max(1, box.maxX - box.minX)
+      const bboxH = Math.max(1, box.maxY - box.minY)
+      const cx = (box.minX + box.maxX) / 2
+      const cy = (box.minY + box.maxY) / 2
+      target.x -= (rectCx - cx) * (BW / bboxW)
+      target.z -= (rectCy - cy) * (BH / bboxH)
+      if (Math.abs(rectCx - cx) < 0.5 && Math.abs(rectCy - cy) < 0.5) break
+    }
   }
 
-  // The projected box over-reports on phones (it includes the board frame and
-  // pedestal lip), so the search settles with the board well inside the free
-  // area. Pull the camera in a little so the board actually fills it.
-  if (mobile) dist *= 0.86
   const pos = new THREE.Vector3(
     target.x,
     target.y + dist * Math.sin(elev),
@@ -533,17 +568,19 @@ function fitBoardCamera(): CamPreset {
   return { pos, look: target.clone(), fov }
 }
 
-let boardCamCache: CamPreset | null = null
-
 function camFor(index: number): CamPreset {
   const slide = slides.value[index]
   const m = isMobile()
   const V = THREE.Vector3
 
-  // Phones: slides 1 to 5 keep the camera where the board slide puts it, so
-  // moving between them is not a camera flight.
-  if (m && boardCamCache && (slide?.type === "portfolio" || slide?.type === "cover" || slide?.type === "skills" || slide?.type === "about")) {
-    return { pos: boardCamCache.pos.clone(), look: boardCamCache.look.clone(), fov: boardCamCache.fov }
+  // Phones: slides 1, 3, 4 and 5 get the same zoomed camera language as the
+  // story slides — the camera travels to a square on the journey instead of
+  // freezing on the full-board framing. Squares drift gently forward along
+  // the first two rows, ahead of the story squares the chapters use.
+  if (m && (slide?.type === "portfolio" || slide?.type === "cover" || slide?.type === "skills" || slide?.type === "about")) {
+    const sq = slide.type === "portfolio" ? 1 : slide.type === "cover" ? 4 : slide.type === "skills" ? 8 : 12
+    const center = cellToWorld(sq)
+    return { pos: new V(center.x, 26.25, center.z + 18.75), look: center }
   }
 
   if (slide?.type === "portfolio" || slide?.type === "cover") {
@@ -567,7 +604,6 @@ function camFor(index: number): CamPreset {
   if (slide?.type === "board") {
     // Frame the whole 10x10 board so it fits between the card and the nav.
     const cam = fitBoardCamera()
-    if (m) boardCamCache = cam
     return cam
   }
 
@@ -1649,7 +1685,9 @@ function animate() {
   // little so a board slide never looks frozen. Recomputed from camLook each
   // frame, so it never accumulates.
   const settled = camera.position.distanceTo(camPosT) < 0.8
-  const sway = settled ? (isMobile() ? 1.6 : 0.5) * calm : 0
+  // Idle sway is desktop-only; on phones the slide-to-slide camera travel is
+  // the motion, and a settled board (slide 2 above all) stays perfectly still.
+  const sway = settled && !isMobile() ? 0.5 * calm : 0
   camera.lookAt(
     camLook.x + Math.sin(t * 0.42) * sway,
     camLook.y + Math.sin(t * 0.27) * sway * 0.35,
