@@ -2439,12 +2439,12 @@ h3 {
   /* Identity card is wider than the other frames: photo beside the text, so
      the card reads across the screen instead of standing tall and narrow. */
   .slide.portfolio > .cover-card {
-    width: clamp(680px, 54vw, 1040px);
-    max-width: clamp(680px, 54vw, 1040px);
+    width: clamp(760px, 64vw, 1240px);
+    max-width: clamp(760px, 64vw, 1240px);
     height: auto;
     min-height: 0;
     max-height: none;
-    grid-template-columns: minmax(0, 1fr) clamp(190px, 17vw, 280px);
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 20vw, 340px);
     align-content: center;
     gap: clamp(24px, 2.6vw, 44px);
     padding: clamp(26px, 3.6vh, 44px) clamp(28px, 2.8vw, 50px);
@@ -2461,23 +2461,26 @@ h3 {
   .slide.portfolio .cover-card-body {
     grid-column: 1;
     grid-row: 1;
-    text-align: start;
-    align-items: flex-start;
+    text-align: center;
+    align-items: center;
   }
   .slide.portfolio .portfolio-title {
     align-self: center;
-    font-size: clamp(36px, 3.1vw, 54px);
+    font-size: clamp(40px, min(3.7vw, 7vh), 68px);
     white-space: normal;
   }
   .slide.portfolio .portfolio-name {
-    font-size: clamp(26px, 2.2vw, 38px);
+    font-size: clamp(28px, min(2.7vw, 5vh), 46px);
   }
   .slide.portfolio .portfolio-tags {
     justify-content: center;
   }
+  .slide.portfolio .portfolio-content {
+    text-align: center;
+  }
   .slide.portfolio .portfolio-content .lede {
     text-align: center;
-    font-size: var(--card-fs);
+    font-size: clamp(16px, min(1.5vw, 2.8vh), 26px);
   }
   /* 3. "not a game" card */
   .cover-content {
@@ -2488,7 +2491,7 @@ h3 {
     border-radius: 24px;
   }
   .cover-content .lede {
-    font-size: var(--card-fs);
+    font-size: 1.05em; /* sized by fit() so nothing is cut on short screens */
   }
   /* 4. skills */
   .skills-root {
@@ -2498,9 +2501,52 @@ h3 {
     max-height: 100%;
     overflow: hidden;
   }
+  .slide.skills-slide > * {
+    width: clamp(620px, 52vw, 940px);
+    max-width: clamp(620px, 52vw, 940px);
+  }
+  .skills-card .skills-header h2 {
+    font-size: clamp(20px, min(2.5vw, 4.2vh), 44px);
+  }
+  .skills-card .skills-subtitle {
+    font-size: clamp(12px, min(1.1vw, 1.9vh), 20px);
+    max-width: none;
+  }
+  .skills-card .skills-badge {
+    font-size: clamp(11px, min(1vw, 1.7vh), 18px);
+  }
+  .skills-card .skills-group {
+    padding: 1.2vh 1.2vw;
+  }
+  .skills-card .skills-group-title {
+    font-size: clamp(14px, min(1.4vw, 2.4vh), 26px);
+  }
   .skills-group-items li {
-    font-size: clamp(11px, 0.82vw, 13px);
-    line-height: 1.6;
+    position: relative;
+    font-size: clamp(11.5px, min(1.1vw, 1.95vh), 19px);
+    line-height: 1.5;
+    padding-inline-start: 1.15em;
+  }
+  .skills-group-items li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.62em;
+    width: 0.46em;
+    height: 0.46em;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--yellow) 28%, transparent);
+  }
+  .skills-card .skills-footer {
+    font-size: clamp(12.5px, min(1.2vw, 2.05vh), 21px);
+    font-weight: 700;
+    line-height: 1.7;
+    margin-top: 1.4vh;
+    padding: 0.9vh 1.3vw;
+    border: 2px solid var(--yellow);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--yellow) 12%, transparent);
   }
   .skills-group {
     padding: 0.15em 0;
@@ -2526,34 +2572,39 @@ h3 {
      Arabic = right of the board, English = left of it. */
   html.lang-ar .board-hint,
   html.lang-en .board-hint {
-    width: clamp(380px, 31vw, 540px);
+    width: clamp(440px, 36vw, 640px);
     min-height: 0;
+    text-align: center;
     display: block;
     padding: clamp(22px, 2.8vh, 32px) clamp(20px, 1.8vw, 30px);
   }
   /* A touch more type so the wider card reads as one balanced card. */
   .board-hint .bh-lead {
-    font-size: clamp(38px, 5.2vh, 54px);
+    font-size: clamp(42px, 6vh, 64px);
   }
   .board-hint .bh-marker {
-    font-size: clamp(25px, 3.4vh, 37px);
+    font-size: clamp(28px, 3.9vh, 44px);
   }
   .board-hint .bh-body {
-    font-size: clamp(17px, 2.1vh, 23px);
+    font-size: clamp(19px, 2.5vh, 27px);
   }
   .board-hint .bh-cta {
-    font-size: clamp(15px, 1.85vh, 20px);
+    font-size: clamp(16px, 2.1vh, 23px);
+  }
+  .board-hint .bh-lead-row,
+  .board-hint .bh-marker-row {
+    justify-content: center;
   }
   /* Text starts from the right in Arabic, from the left in English. */
   html.lang-ar .board-hint {
-    right: 4vw;
+    right: 3vw;
     left: auto;
-    text-align: start;
+    text-align: center;
   }
   html.lang-en .board-hint {
-    left: 4vw;
+    left: 3vw;
     right: auto;
-    text-align: start;
+    text-align: center;
   }
 }
 

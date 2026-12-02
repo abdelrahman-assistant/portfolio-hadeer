@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
           :photo-url="profilePhotoUrl"
         />
 
-        <div v-else-if="slide.type === 'cover'" class="cover-content fit" data-max="20" data-min="12">
+        <div v-else-if="slide.type === 'cover'" class="cover-content fit" data-max="21" data-min="11">
           <span class="pre">{{ S('cover_pre') || t('coverPre') }}</span>
           <h1>
             <span class="l1">{{ S('cover_line1') || t('coverLine1') }}</span>

@@ -401,19 +401,19 @@ function boardLayoutRect() {
     bottom = a.bottom
   } else if (props.lang === "en") {
     // English: card on the left, board fills the right side.
-    left = cardRect ? cardRect.right + 34 : vw * 0.45
-    right = vw - 40
+    left = cardRect ? cardRect.right + 18 : vw * 0.45
+    right = vw - 16
     top = Math.max(30, vh * 0.045)
-    bottom = navRect ? navRect.top - 52 : vh - 110
+    bottom = navRect ? navRect.top - 34 : vh - 110
   } else {
     // Arabic: card on the right, board fills the left side.
-    left = 40
-    right = cardRect ? cardRect.left - 34 : vw * 0.55
+    left = 16
+    right = cardRect ? cardRect.left - 18 : vw * 0.55
     top = Math.max(30, vh * 0.045)
-    bottom = navRect ? navRect.top - 52 : vh - 110
+    bottom = navRect ? navRect.top - 34 : vh - 110
   }
 
-  const pad = mobile ? 10 : 22
+  const pad = mobile ? 10 : 8
   left += pad
   right -= pad
   top += pad
